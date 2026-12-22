@@ -1,0 +1,15 @@
+{
+  "backend_id": "opendram",
+  "remote_host": "vm-ubuntu",
+  "remote_project_root": "/home/gk/Desktop/Project/DDR_Verification",
+  "opendram_root": "platforms/opendram",
+  "runner_script": "platforms/opendram/GK_run_smoke.tcl",
+  "project_path": "platforms/opendram/gen/ddr4_0_ex/ddr4_0_ex.xpr",
+  "timeout_s": 1800,
+  "verilog_defines": "LINUX_OS,OPENDRAM_FCOV_PER_RD_INTVL=0",
+  "role": "open_rtl_transfer_and_confirmation",
+  "cost_unit": "opendram_cycles",
+  "supported": ["request_stream", "rtl_trace", "state", "timing"],
+  "unsupported": ["mig_calibration", "data_bus", "ip_witness"],
+  "observability": ["request", "rtl_event", "state", "timing"]
+}

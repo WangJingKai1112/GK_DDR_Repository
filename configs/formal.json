@@ -1,0 +1,194 @@
+{
+  "schema_version": "ddr-controller-search",
+  "status": "frozen_formal",
+  "scope_freeze": "benchmark/ramulator2",
+  "scope_freeze_sha256": "4ce43df1ce4c99281c3a059403d4afd0c244dd571ffb5d363b0795385eefabf3",
+  "scope_validation": "benchmark/validation.json",
+  "seeds": [
+    7,
+    19,
+    43,
+    61,
+    89
+  ],
+  "methods": [
+    "full",
+    "no_entry_preparation",
+    "no_mo",
+    "no_contraction",
+    "no_llm",
+    "MABFuzzStyleDDR",
+    "HSchedulerStyleDDR",
+    "MCXplore",
+    "CoverageGuided",
+    "LLMDirect"
+  ],
+  "main_table_methods": [
+    "full",
+    "CoverageGuided",
+    "MCXplore",
+    "LLMDirect"
+  ],
+  "secondary_comparison_methods": [
+    "MABFuzzStyleDDR",
+    "HSchedulerStyleDDR"
+  ],
+  "ablation_methods": [
+    "no_entry_preparation",
+    "no_mo",
+    "no_contraction",
+    "no_llm"
+  ],
+  "development_baselines": [
+    "ConcreteRandom"
+  ],
+  "reviewed_candidates_not_admitted": {
+    "Spec2CovStyleDDR": "Current adapter lacks the paper's module-hole/source-feedback loop and batch-winner continuation.",
+    "VerilogReaderStyleDDR": "Current platforms do not provide the required DUT source-coverage feedback; MIG internals are encrypted."
+  },
+  "peer_method_settings_source": {
+    "path": "configs/baselines.json",
+    "sha256": "7c451f88de13402b802fe397ad05e229fe3b4cac4d72d5e40a73b88e3a1d086b"
+  },
+  "peer_method_overrides": {
+    "MABFuzzStyleDDR": {
+      "mab": {
+        "pool_cap": null,
+        "pending_cap": null,
+        "children_per_trial": 1,
+        "pool_eviction": "none; sampling does not remove parent"
+      }
+    }
+  },
+  "hscheduler": {
+    "energy_min": 1,
+    "energy_max": 4,
+    "n_min": 1,
+    "n_max": 8,
+    "c1": 0.5,
+    "c2": 0.5,
+    "default_deterministic": 4,
+    "default_havoc": 4
+  },
+  "mcxplore": {
+    "mode": "REQmdl, single-bank read CMDmdl, noMChk",
+    "property_source": "upstream REQmdl.spec lines 4-7 and CMDmdl.spec tCCD/tRL/tRTP",
+    "schedule": "rotate native REQmdl, CMDmdl and 60 noMChk plans independent of coverage feedback; omit plans outside platform limits",
+    "initial_random_prefix": 0
+  },
+  "request_program": {
+    "output_limit_source": "DDRCTRL_LLM_MAX_TOKENS; shared by every call; default 393216",
+    "max_revisions_per_program": 2
+  },
+  "llm_direct": {
+    "response_format": "json_schema",
+    "budget_source": "real platform launch cap; shared client output limit; LLM usage is recorded as cost evidence",
+    "stop_rule": "LLM calls continue while the real-launch cap has not been reached; replay the selected valid tests after the launch budget is exhausted."
+  },
+  "operator_allocation": {
+    "exploration_probability": 0.15,
+    "ucb_exploration": 0.2,
+    "wall_cost_seconds": 120,
+    "bridge_budget_fraction": 0.3
+  },
+  "parallel_workers": 4,
+  "search": {
+    "true_evaluations": 96,
+    "initial_candidates": 16,
+    "max_requests": 256,
+    "observation_cycles": 96000,
+    "suite_max_workloads": null,
+    "charge_rule": "Every actual platform launch is charged, including reference, probe, bridge, compression and launched failure. Ramulator charges its fixed observation window. OpenDRAM charges the observed post-calibration payload window; MIG charges its observed window including reset/recalibration. Wall time includes actual execution overhead. A launched failure without trace reserves the platform total window. Static rejection and validated duplicate cost zero. Exact selected-suite fresh replay is separately charged."
+  },
+  "archive": {
+    "capacity": null,
+    "cell_capacity": null,
+    "epsilon": [
+      0.005,
+      0.005,
+      0.005
+    ],
+    "cell_definition": "refresh-count x direction-change-count x request-length bucket",
+    "parent_policy": "variable main archive; coverage/token-preserving redundancy removal; inverse cell/family occupancy and dominance/crowding tournament"
+  },
+  "bridge": {
+    "state_projection": "contract bank rows and last direction; required within-suffix REF relations determine an entry cycle window from the charged context trace",
+    "retention": "fixed service classes/order, checked reads/beats and same-rank REF between identified services; relative latency reported separately",
+    "latency_tolerance_ck": 64,
+    "max_probes_per_action": 2,
+    "probe_rule": "direct and prepared trials; reference executions separately charged to the shared launch cap",
+    "max_context_requests": 64,
+    "max_bridge_requests": 16,
+    "max_bridge_cycles": 20000
+  },
+  "variants": [
+    "full",
+    "no_entry_preparation",
+    "no_mo",
+    "no_contraction",
+    "no_llm"
+  ],
+  "variant_semantics": {
+    "no_entry_preparation": "Retain BridgeGen fragment relationship maintenance, direct composition and charged probes; disable entry-state preparation by added requests and waits."
+  },
+  "external_baselines": [
+    "MABFuzzStyleDDR",
+    "HSchedulerStyleDDR",
+    "MCXplore"
+  ],
+  "initialization_policy": {
+    "main_and_ablations": {
+      "count": 16,
+      "source": "same primitive request-program pool for main method and ablations",
+      "group": "primitive_request_program"
+    },
+    "MABFuzzStyleDDR": {
+      "count": 10,
+      "source": "one initial seed per UCB arm from the shared pool",
+      "group": "shared_seed_pool"
+    },
+    "HSchedulerStyleDDR": {
+      "count": 16,
+      "source": "shared seed corpus for host scheduler",
+      "group": "shared_seed_pool"
+    },
+    "MCXplore": {
+      "count": 0,
+      "source": "first counted workload is generated by native REQmdl, selected CMDmdl or noMChk plan",
+      "group": null
+    },
+    "CoverageGuided": {
+      "count": 16,
+      "source": "native independent random request corpus; no injected main-method relation/readback profile",
+      "group": "shared_seed_pool"
+    },
+    "LLMDirect": {
+      "count": 0,
+      "source": "first counted workload is an explicit LLM-generated request program",
+      "group": null
+    }
+  },
+  "ablation_rule": "The main method and its ablations share the frozen scope/configuration, seeds, initial pool, true-evaluation cap, request/cycle limits, failure semantics and final selector. External peers use the initialization specified per method, charged within the same true-evaluation cap; all use the same frozen scope, platform configuration, limits, failure semantics and final selector. Disabled modules use their documented replacement and never receive free evaluations.",
+  "cost_accounting": {
+    "search_resources": "native launches, charged observation CK, execution/oracle wall seconds",
+    "workload_cost": "completion CK, request count, context/wait/bridge CK and requests",
+    "suite_cost": "fresh standalone launch count and charged CK, completion CK, request count and wall seconds",
+    "failure": "launched failure/timeout is charged and not reward eligible; static illegal/unsupported/budget rejection is uncharged; duplicate is uncharged and not reward eligible"
+  },
+  "selector": {
+    "algorithm": "greedy marginal coverage union per standalone replay cycle over every implemented point",
+    "tie_break": [
+      "completion_cycles",
+      "request_count",
+      "candidate_digest_lexicographic"
+    ],
+    "max_workloads": null
+  },
+  "formal_gate": "Every selected method and seed ends at its declared real-platform launch cap and completes fresh selected-suite replay; failed/stalled runs remain incomplete. Coverage uses every implemented frozen point. Available ablation methods are optional and are not part of the default main comparison.",
+  "comparison_roles": {
+    "main_table": "full, generic coverage-guided request mutation, native MCXplore and explicitly labeled self-built LLMDirect; LLMDirect is not LLM4DV",
+    "ablations": "available optional mechanism analysis; no new no_entry_preparation search is required for current work",
+    "development_baselines": "sanity calibration retained outside the formal main table"
+  },
+  "coverage_rule": "all implemented platform points drive search feedback, suite selection and final coverage"
+}

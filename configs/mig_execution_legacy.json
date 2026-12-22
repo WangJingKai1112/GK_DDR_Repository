@@ -1,0 +1,11 @@
+{
+  "backend_id": "vivado_xsim_mig",
+  "remote_host": "vm-ubuntu",
+  "remote_project_root": "/home/gk/Desktop/Project/DDR_Verification",
+  "runner_script": "tools/run_xsim.py",
+  "timeout_s": 900,
+  "address_mapping": "ddr4-linear-v1",
+  "controller": {"density": "4Gb", "tCK_ps": 750, "rank": 1},
+  "note": "Native UI command/WDF handshakes and read completions, nonzero write scoreboard, passive DRAM command capture; internal periodic reads disabled."
+}
+

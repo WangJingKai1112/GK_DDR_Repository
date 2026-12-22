@@ -1,0 +1,141 @@
+{
+  "source": "benchmark/catalogue.json",
+  "items": [
+    {
+      "id": "command.act",
+      "family": "row_state",
+      "behavior": "Observe actual ACT command",
+      "level": "basic",
+      "trigger": "Observe actual ACT command",
+      "observation": "complete mapped command bus",
+      "correctness": "command legality and lifecycle",
+      "source_ids": [
+        "ramulator"
+      ],
+      "applicability": "DDR4; enabled feature and configured geometry",
+      "predicate": {
+        "type": "command",
+        "cmd": "ACT"
+      },
+      "platforms": {
+        "ramulator2": {
+          "status": "implemented",
+          "reason": "explicit trace predicate; campaign evidence reported separately"
+        },
+        "opendram": {
+          "status": "implemented",
+          "reason": "explicit trace predicate; campaign evidence reported separately"
+        },
+        "vivado_xsim_mig": {
+          "status": "implemented",
+          "reason": "explicit trace predicate; campaign evidence reported separately"
+        }
+      },
+      "split": "public"
+    },
+    {
+      "id": "command.rd",
+      "family": "row_state",
+      "behavior": "Observe actual RD command",
+      "level": "basic",
+      "trigger": "Observe actual RD command",
+      "observation": "complete mapped command bus",
+      "correctness": "command legality and lifecycle",
+      "source_ids": [
+        "ramulator"
+      ],
+      "applicability": "DDR4; enabled feature and configured geometry",
+      "predicate": {
+        "type": "command",
+        "cmd": "RD"
+      },
+      "platforms": {
+        "ramulator2": {
+          "status": "implemented",
+          "reason": "explicit trace predicate; campaign evidence reported separately"
+        },
+        "opendram": {
+          "status": "implemented",
+          "reason": "explicit trace predicate; campaign evidence reported separately"
+        },
+        "vivado_xsim_mig": {
+          "status": "implemented",
+          "reason": "explicit trace predicate; campaign evidence reported separately"
+        }
+      },
+      "split": "public"
+    },
+    {
+      "id": "timing.nrfc_ref_exercised",
+      "family": "timing",
+      "behavior": "REF->ACT, rank, nRFC, constraint checking opportunity",
+      "level": "basic",
+      "trigger": "REF->ACT, rank, nRFC, constraint checking opportunity",
+      "observation": "complete mapped command bus",
+      "correctness": "independent timing lower-bound assertion; violations never count as legal opportunities",
+      "source_ids": [
+        "ramulator"
+      ],
+      "applicability": "DDR4; enabled feature and configured geometry",
+      "predicate": {
+        "type": "timing_pair",
+        "first": "REF",
+        "second": "ACT",
+        "scope": "rank",
+        "parameters": [
+          "nRFC"
+        ],
+        "window": 1,
+        "boundary": false
+      },
+      "platforms": {
+        "ramulator2": {
+          "status": "implemented",
+          "reason": "explicit trace predicate; campaign evidence reported separately"
+        },
+        "opendram": {
+          "status": "implemented",
+          "reason": "explicit trace predicate; campaign evidence reported separately"
+        },
+        "vivado_xsim_mig": {
+          "status": "implemented",
+          "reason": "explicit trace predicate; campaign evidence reported separately"
+        }
+      },
+      "split": "public"
+    },
+    {
+      "id": "row_policy.read_auto_precharge",
+      "family": "row_policy",
+      "behavior": "RDA closes row then next same-bank access reactivates",
+      "level": "scenario",
+      "trigger": "RDA closes row then next same-bank access reactivates",
+      "observation": "command bus with explicit auto-precharge semantics and page state",
+      "correctness": "feature-specific protocol/timing, request integrity and data assertions when supported",
+      "source_ids": [
+        "litedram",
+        "ramulator"
+      ],
+      "applicability": "configuration-dependent; unsupported and not-exposed features retained with gap status",
+      "predicate": {
+        "type": "auto_precharge_recovery",
+        "direction": "RDA"
+      },
+      "platforms": {
+        "ramulator2": {
+          "status": "implemented",
+          "reason": "same-bank AP recovery to ACT/REF: max(tRAS, read/write recovery)+tRP; not an implicit immediate PRE"
+        },
+        "opendram": {
+          "status": "implemented",
+          "reason": "same-bank AP recovery to ACT/REF: max(tRAS, read/write recovery)+tRP; not an implicit immediate PRE"
+        },
+        "vivado_xsim_mig": {
+          "status": "implemented",
+          "reason": "same-bank AP recovery to ACT/REF: max(tRAS, read/write recovery)+tRP; not an implicit immediate PRE"
+        }
+      },
+      "split": "public"
+    }
+  ]
+}

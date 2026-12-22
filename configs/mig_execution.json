@@ -1,0 +1,37 @@
+{
+  "backend_id": "vivado_xsim_mig",
+  "role": "final_ip_replay_and_command_bus_witness",
+  "cost_unit": "mig_payload_cycles",
+  "supported": [
+    "request_stream",
+    "command_bus",
+    "state",
+    "timing",
+    "refresh",
+    "scheduler",
+    "native_queues",
+    "data_bus",
+    "byte_masks",
+    "axi4",
+    "multi_source",
+    "bursts",
+    "response_backpressure",
+    "manual_refresh",
+    "zqc_payload",
+    "auto_precharge",
+    "transaction_auto_precharge",
+    "axi_timing_controls",
+    "runtime_reset"
+  ],
+  "unsupported": [
+    "low_power",
+    "payload_mrs",
+    "ecc",
+    "ca_parity",
+    "idle_close",
+    "multi_rank",
+    "multi_channel"
+  ],
+  "observability": ["request", "command", "state", "timing", "refresh", "scheduler", "native_queues", "data_bus"]
+}
+
